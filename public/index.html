@@ -116,6 +116,7 @@ main:has(.hero) .bar{margin:14px 24px}
 main:has(.grid),main:has(.als){max-width:none;padding:40px 24px 80px}
 .mq img{filter:brightness(.9)}
 .mq{opacity:0;transition:opacity 1.4s ease}.mq.rd{opacity:1}
+body.hm header .logo{visibility:hidden}
 html:has(body.home){overflow:hidden}body.home{overflow:hidden;height:100svh}body.home footer,body.home .totop{display:none}
 @media(prefers-reduced-motion:reduce){.mq{opacity:1;transition:none}}
 .mq{pointer-events:none;-webkit-user-select:none;user-select:none}
@@ -214,7 +215,7 @@ const INTRO={retratos:"Retratos que contam quem és.",boudoir:"Sessões intimist
 const BIO_DEFAULT="Olá, sou o Filipe Silva, fotógrafo profissional.\n\nEscreve aqui a tua biografia: o teu percurso, o teu estilo, o que te inspira e o que os clientes podem esperar do teu trabalho.";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const hUrl=u=>/^img\//.test(u)?u.replace("img/","img/h/"):u;
+const hUrl=u=>/^img\//.test(u)?u.replace("img/","img/h/").replace(/\.[a-z]+$/i,".webp"):u;
 const okUrl=u=>typeof u==="string"&&(u.startsWith("img/")||u.startsWith("/_blob/")||u.startsWith("https://"));
 const S={photos:SEED.photos||[],albums:SEED.albums||[],pm:false,pick:new Set(),booked:Object.fromEntries((SEED.booked||[]).map(k=>[k,{}])),rk:{},art:null,bio:SEED.bio,bioPhoto:SEED.bioPhoto,db:null,assets:null,admin:false,sel:null,month:new Date(),msg:null,form:{}};
 S.month.setDate(1);
@@ -313,7 +314,8 @@ function keep(){const g=i=>document.getElementById(i);if(g("f_name"))S.form={nam
 function wire(top,r,al){
   $("#app").classList.toggle("pm",!!S.pm);
   document.body.classList.toggle("home",top[0]==="inicio"&&!S.admin);
-  if(top[0]==="inicio"){const mq=document.querySelector(".mq");if(mq){let ok=false;const show=()=>{if(!ok){ok=true;mq.classList.add("rd")}};const first=[...mq.querySelectorAll(".col")].flatMap(c=>[...c.querySelectorAll("img")].slice(0,4));Promise.all(first.map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve())).then(show);setTimeout(show,4000)}}
+  document.body.classList.toggle("hm",top[0]==="inicio");
+  if(top[0]==="inicio"){const mq=document.querySelector(".mq");if(mq){let ok=false;const show=()=>{if(!ok){ok=true;mq.classList.add("rd")}};const first=[...mq.querySelectorAll("img")];Promise.all(first.map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve())).then(show);setTimeout(show,6000)}}
   document.querySelectorAll(".grid figure").forEach(f=>{const d=f.querySelector(".del");if(!d)return;const id=d.dataset.id,p=S.photos.find(x=>x.id===id);if(!p)return;const s=document.createElement("button");s.type="button";s.className="star"+(p.fav?" on":"");s.title=p.fav?"Retirar da página inicial":"Mostrar na página inicial";s.textContent=p.fav?"★":"☆";s.onclick=async e=>{e.stopPropagation();const {id:_i,...dd}=p;dd.fav=!p.fav;try{p.fav=dd.fav;s.className="star"+(dd.fav?" on":"");s.textContent=dd.fav?"★":"☆";await S.db.collection("photos").doc(id).set(dd)}catch(x){toast("Não foi possível guardar.")}};f.appendChild(s);const ca=location.hash.startsWith("#g-")?S.albums.find(a=>a.id===location.hash.slice(3)):null;if(ca&&["weddings","corporativos","batizados"].includes(ca.cat)){const c=document.createElement("button");c.type="button";const on=()=>ca.cover===p.url;c.className="cvb"+(on()?" on":"");c.textContent=on()?"Capa ✓":"Capa";c.title="Usar como capa da galeria";c.onclick=async e=>{e.stopPropagation();try{ca.cover=p.url;await S.db.collection("albums").doc(ca.id).update({cover:p.url});document.querySelectorAll(".cvb").forEach(b=>{b.className="cvb";b.textContent="Capa"});c.className="cvb on";c.textContent="Capa ✓";toast("Capa definida.")}catch(x){toast("Não foi possível guardar.")}};f.appendChild(c)}});
   const ids=[...document.querySelectorAll(".grid figure .del")].map(b=>b.dataset.id);
   if(S.pm)document.querySelectorAll(".grid figure").forEach(f=>{const d=f.querySelector(".del");if(!d)return;f.dataset.id=d.dataset.id;if(S.pick.has(d.dataset.id))f.classList.add("pk");f.insertAdjacentHTML("beforeend",'<span class="ck"></span>')});
