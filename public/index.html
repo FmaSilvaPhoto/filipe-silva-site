@@ -115,6 +115,9 @@ main:has(.hero){max-width:none;padding:0}
 main:has(.hero) .bar{margin:14px 24px}
 main:has(.grid),main:has(.als){max-width:none;padding:40px 24px 80px}
 .mq img{filter:brightness(.9)}
+.mq{opacity:0;transition:opacity 1.4s ease}.mq.rd{opacity:1}
+html:has(body.home){overflow:hidden}body.home{overflow:hidden;height:100svh}body.home footer,body.home .totop{display:none}
+@media(prefers-reduced-motion:reduce){.mq{opacity:1;transition:none}}
 .mq{pointer-events:none;-webkit-user-select:none;user-select:none}
 .mq figure{cursor:default}
 .quote{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,calc(100% - 40px));background:none;border:0;padding:clamp(26px,5vw,52px);text-align:center;pointer-events:none;z-index:2;animation:qin 1s calc(.3s - var(--e,0s)) cubic-bezier(.2,.7,.2,1) both,qout 1s calc(10.5s - var(--e,0s)) ease forwards}
@@ -133,7 +136,7 @@ main:has(.grid),main:has(.als){max-width:none;padding:40px 24px 80px}
 @keyframes qline{from{width:0}to{width:64px}}
 @keyframes qrise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes qout{from{opacity:1}to{opacity:0}}
-.qfin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 70%);animation:qfin 1.8s calc(10.8s - var(--e,0s)) cubic-bezier(.2,.7,.2,1) both}
+.qfin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 70%);animation:qfin 1.8s calc(3s - var(--e,0s)) cubic-bezier(.2,.7,.2,1) both}
 .qfn{font:400 clamp(44px,10vw,128px)/1 var(--f);letter-spacing:.05em;color:#fff;text-shadow:0 4px 32px rgba(0,0,0,.85),0 2px 10px rgba(0,0,0,.9)}
 .qfl{width:clamp(80px,14vw,180px);height:2px;background:#fff;margin:clamp(14px,2.4vw,28px) 0;box-shadow:0 2px 14px rgba(0,0,0,.8)}
 .qfp{font:400 clamp(14px,2.6vw,30px) var(--f);letter-spacing:.5em;padding-left:.5em;text-transform:uppercase;color:#fff;text-shadow:0 3px 20px rgba(0,0,0,.9),0 1px 6px rgba(0,0,0,.9)}
@@ -211,6 +214,7 @@ const INTRO={retratos:"Retratos que contam quem és.",boudoir:"Sessões intimist
 const BIO_DEFAULT="Olá, sou o Filipe Silva, fotógrafo profissional.\n\nEscreve aqui a tua biografia: o teu percurso, o teu estilo, o que te inspira e o que os clientes podem esperar do teu trabalho.";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hUrl=u=>/^img\//.test(u)?u.replace("img/","img/h/"):u;
 const okUrl=u=>typeof u==="string"&&(u.startsWith("img/")||u.startsWith("/_blob/")||u.startsWith("https://"));
 const S={photos:SEED.photos||[],albums:SEED.albums||[],pm:false,pick:new Set(),booked:Object.fromEntries((SEED.booked||[]).map(k=>[k,{}])),rk:{},art:null,bio:SEED.bio,bioPhoto:SEED.bioPhoto,db:null,assets:null,admin:false,sel:null,month:new Date(),msg:null,form:{}};
 S.month.setDate(1);
@@ -234,9 +238,9 @@ function render(){
 const rk=id=>S.rk[id]??(S.rk[id]=Math.random());
 function homeView(){
   const e=S.introAt?((Date.now()-S.introAt)/1000).toFixed(2):0;if(!S.introAt)S.introAt=Date.now();
-  const l=S.photos.filter(p=>okUrl(p.url)&&p.fav).sort((a,b)=>rk(a.id)-rk(b.id)),n=innerWidth<760?2:3,cs=Array.from({length:n},()=>[]);
+  const l=S.photos.filter(p=>okUrl(p.url)&&p.fav).sort((a,b)=>rk(a.id)-rk(b.id)).slice(0,(innerWidth<760?2:3)*12),n=innerWidth<760?2:3,cs=Array.from({length:n},()=>[]);
   l.forEach((p,i)=>cs[i%n].push(p));
-  return `<div class="hero" style="--e:${e}s">${l.length?`<div class="mq" style="--n:${n}">${cs.map((c,ci)=>{let b=c.length?c:l;while(b.length<6)b=b.concat(b);const h=b.map(p=>`<figure data-u="${esc(p.url)}"><img src="${esc(p.url)}" alt="Filipe Silva Photography"></figure>`).join("");return `<div class="col"><div class="tr ${ci%2?"dn":""}" style="--d:${Math.round((Math.max(40,b.length*8)+ci*10)*1.6)}s">${h}${h}</div></div>`}).join("")}</div>`:`<div class="empty">${S.admin?"Ainda não escolheste destaques. Nas galerias das secções, carrega na ☆ de cada fotografia que queres mostrar aqui e depois em Publicar alterações.":"Novos trabalhos em breve."}</div>`}<div class="quote"><div class="qlogo"><span class="mk qi"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><div class="qt"><div class="qn">Filipe Silva</div><div class="ql"></div><div class="qp">Photography</div></div></div><p>A MINHA ESSÊNCIA É ALINHAR A MINHA CABEÇA COM O MEU CORAÇÃO.</p><p>É SABER VER O MOMENTO DECISIVO.</p><p>É A CAPTAÇÃO DE MOMENTOS ÚNICOS QUE FICAM REGISTADOS PARA SEMPRE.</p><p>É CHEGAR A SI... E DAR O MELHOR DE MIM...</p></div><div class="qfin"><span class="mk qfi"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><div class="qt"><div class="qfn">Filipe Silva</div><div class="qfl"></div><div class="qfp">Photography</div></div></div></div>`;
+  return `<div class="hero" style="--e:${e}s">${l.length?`<div class="mq" style="--n:${n}">${cs.map((c,ci)=>{let b=c.length?c:l;while(b.length<6)b=b.concat(b);const h=b.map(p=>`<figure data-u="${esc(p.url)}"><img src="${esc(hUrl(p.url))}" alt="Filipe Silva Photography"></figure>`).join("");return `<div class="col"><div class="tr ${ci%2?"dn":""}" style="--d:${Math.round((Math.max(40,b.length*8)+ci*10)*1.6)}s">${h}${h}</div></div>`}).join("")}</div>`:`<div class="empty">${S.admin?"Ainda não escolheste destaques. Nas galerias das secções, carrega na ☆ de cada fotografia que queres mostrar aqui e depois em Publicar alterações.":"Novos trabalhos em breve."}</div>`}<div class="quote"><div class="qlogo"><span class="mk qi"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><div class="qt"><div class="qn">Filipe Silva</div><div class="ql"></div><div class="qp">Photography</div></div></div></div><div class="qfin"><span class="mk qfi"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><div class="qt"><div class="qfn">Filipe Silva</div><div class="qfl"></div><div class="qfp">Photography</div></div></div></div>`;
 }
 function bioView(){
   const t=S.bio??BIO_DEFAULT;
@@ -308,6 +312,8 @@ function contactView(){
 function keep(){const g=i=>document.getElementById(i);if(g("f_name"))S.form={name:g("f_name").value,email:g("f_email").value,phone:g("f_phone").value,type:g("f_type").value,msg:g("f_msg").value}}
 function wire(top,r,al){
   $("#app").classList.toggle("pm",!!S.pm);
+  document.body.classList.toggle("home",top[0]==="inicio"&&!S.admin);
+  if(top[0]==="inicio"){const mq=document.querySelector(".mq");if(mq){let ok=false;const show=()=>{if(!ok){ok=true;mq.classList.add("rd")}};const first=[...mq.querySelectorAll(".col")].flatMap(c=>[...c.querySelectorAll("img")].slice(0,4));Promise.all(first.map(i=>i.decode?i.decode().catch(()=>{}):Promise.resolve())).then(show);setTimeout(show,4000)}}
   document.querySelectorAll(".grid figure").forEach(f=>{const d=f.querySelector(".del");if(!d)return;const id=d.dataset.id,p=S.photos.find(x=>x.id===id);if(!p)return;const s=document.createElement("button");s.type="button";s.className="star"+(p.fav?" on":"");s.title=p.fav?"Retirar da página inicial":"Mostrar na página inicial";s.textContent=p.fav?"★":"☆";s.onclick=async e=>{e.stopPropagation();const {id:_i,...dd}=p;dd.fav=!p.fav;try{p.fav=dd.fav;s.className="star"+(dd.fav?" on":"");s.textContent=dd.fav?"★":"☆";await S.db.collection("photos").doc(id).set(dd)}catch(x){toast("Não foi possível guardar.")}};f.appendChild(s);const ca=location.hash.startsWith("#g-")?S.albums.find(a=>a.id===location.hash.slice(3)):null;if(ca&&["weddings","corporativos","batizados"].includes(ca.cat)){const c=document.createElement("button");c.type="button";const on=()=>ca.cover===p.url;c.className="cvb"+(on()?" on":"");c.textContent=on()?"Capa ✓":"Capa";c.title="Usar como capa da galeria";c.onclick=async e=>{e.stopPropagation();try{ca.cover=p.url;await S.db.collection("albums").doc(ca.id).update({cover:p.url});document.querySelectorAll(".cvb").forEach(b=>{b.className="cvb";b.textContent="Capa"});c.className="cvb on";c.textContent="Capa ✓";toast("Capa definida.")}catch(x){toast("Não foi possível guardar.")}};f.appendChild(c)}});
   const ids=[...document.querySelectorAll(".grid figure .del")].map(b=>b.dataset.id);
   if(S.pm)document.querySelectorAll(".grid figure").forEach(f=>{const d=f.querySelector(".del");if(!d)return;f.dataset.id=d.dataset.id;if(S.pick.has(d.dataset.id))f.classList.add("pk");f.insertAdjacentHTML("beforeend",'<span class="ck"></span>')});
