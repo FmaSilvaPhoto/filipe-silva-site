@@ -216,6 +216,7 @@ main:has(.bhero){max-width:1320px}
 .shc{background:var(--acc);color:var(--acc-fg);border:0;border-radius:99px;padding:9px 18px;font:400 12px var(--f);letter-spacing:.06em;text-transform:none;white-space:nowrap}
 .shn{min-height:18px;margin:12px 0 0;font-size:12px;letter-spacing:.06em;color:var(--mut)}
 @media(max-width:480px){.shh h3{padding:20px;font-size:15px}.shx{width:56px}.shs{gap:10px;padding:24px 16px}.shs a{width:46px;height:46px}.shp{padding:20px}}
+.grid.c2{columns:2 260px}
 .pjt{margin:0 0 40px;column-count:2;column-gap:clamp(32px,6vw,96px)}
 .pjt .pjk,.pjt .pjb,.pjt .pjc{break-inside:avoid}
 @media(max-width:900px){.pjt{column-count:1}}
@@ -352,7 +353,7 @@ function galleryView(top,r,al){
     const ph=S.photos.filter(p=>p.alb===al.id).sort((a,b)=>al.cat==="autorais"?(b.ts||0)-(a.ts||0):(a.ts||0)-(b.ts||0));
     const up=S.admin&&S.assets?`<div class="bar"><span>Modo editor: adiciona fotografias a <b>${esc(al.name)}</b></span><button id="upb">Carregar fotografias</button><input type="file" id="upf" accept="image/*" multiple hidden><button class="ghost" id="dela" type="button">Apagar galeria</button><span class="note" id="ups"></span></div>`:"";
     return `<a class="back" href="#${al.cat}">← ${esc(CATS[al.cat])}</a>${al.cat==="autorais"?projHead(al)+(S.admin?projInfo(al):""):`<h1>${esc(al.name)}</h1><p class="lead">${esc(CATS[al.cat])}</p>`}${up}${selBar(ph)}
-    ${ph.length?`<div class="grid">${ph.map(fig).join("")}</div>`:`<div class="empty">Ainda não há fotografias nesta galeria.</div>`}`;
+    ${ph.length?`<div class="grid${[2,4].includes(ph.length)?" c2":""}">${ph.map(fig).join("")}</div>`:`<div class="empty">Ainda não há fotografias nesta galeria.</div>`}`;
   }
   const subs=GROUPS[top[0]]?`<div class="subs">${GROUPS[top[0]].map(c=>`<a href="#${c}" class="${c===cat?"on":""}">${CATS[c]}</a>`).join("")}</div>`:"";
   const als=S.albums.filter(a=>a.cat===cat).sort((a,b)=>(b.ts||0)-(a.ts||0)).map(a=>({a,ps:S.photos.filter(p=>p.alb===a.id&&okUrl(p.url)).sort((x,y)=>(x.ts||0)-(y.ts||0))})).filter(x=>S.admin||x.ps.length);
