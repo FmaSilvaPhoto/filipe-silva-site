@@ -176,6 +176,8 @@ body.shield figure img,body.shield .lb img,body.shield .alp img,body.shield .ph 
 .ig{display:inline-flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-size:14px;letter-spacing:0;text-transform:none}
 .ig:hover{color:var(--acc)}.ig small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 .ig{transition:opacity .3s}
+.ig.ii{flex-direction:column;gap:7px;align-items:center}
+.ig.so{padding:0 2px;margin-top:-1px}
 .ig svg{flex:none;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
 .ig:hover svg{transform:translateY(-3px) scale(1.18) rotate(-8deg)}
 .igs:hover .ig:not(:hover){opacity:.4}
@@ -287,9 +289,11 @@ const PH="917197678",PHF="917 197 678";
 const phI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>';
 const waI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.4L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></svg>';
 const phHtml=()=>`<a class="ig" href="tel:+351${PH}">${phI}<span>${PHF}<small>Telemóvel</small></span></a><a class="ig" href="https://wa.me/351${PH}" target="_blank" rel="noopener">${waI}<span>${PHF}<small>WhatsApp</small></span></a>`;
-const IG=[["filipe_silva_photography","Principal"],["filipe_silva_photograf_autoral","Autoral"],["filipe_silva_photography_music","Music"]];
+const IG=[["filipe_silva_photography","Principal"],["filipe_silva_photograf_autoral","Autoral"]];
 const igI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor"/></svg>';
-const igHtml=()=>IG.map(([h,l])=>`<a class="ig" href="https://instagram.com/${h}" target="_blank" rel="noopener">${igI}<span>@${h}<small>${l}</small></span></a>`).join("");
+const SOC=[["Facebook","https://www.facebook.com/filipe.m.a.silva",'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>'],["LinkedIn","https://www.linkedin.com/in/filipe-silva-50822527/",'<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>']];
+const socHtml=()=>SOC.map(([n,u,d])=>`<a class="ig so" href="${u}" target="_blank" rel="noopener" aria-label="${n}" title="${n}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></a>`).join("");
+const igHtml=()=>IG.map(([h,l])=>`<a class="ig ii" href="https://instagram.com/${h}" target="_blank" rel="noopener" aria-label="Instagram @${h}" title="@${h}">${igI}<span><small>${l}</small></span></a>`).join("");
 const SEED=(()=>{try{return JSON.parse(document.getElementById("seed").textContent)}catch(e){return{photos:[],bio:null,bioPhoto:"",booked:[]}}})();
 const CATS={retratos:"Retratos",boudoir:"Boudoir",weddings:"Weddings",corporativos:"Corporativos",batizados:"Batizados",autorais:"Projetos Autorais"};
 const NAV=[["inicio","Início"],["bio","Bio"],["sessoes","Sessões","retratos"],["eventos","Eventos","weddings"],["autorais","Projetos Autorais"],["contactos","Contactos"]];
@@ -408,7 +412,7 @@ function contactView(){
    <p><button id="send" type="button">Pedir orçamento</button></p>
    ${S.msg?`<div class="msg ${S.msg.err?"err":""}">${esc(S.msg.t)}</div>`:""}</form>
   <div><label style="margin-top:0">Data pretendida</label>${calView()}<p class="note" id="seld">${S.sel?"Data escolhida: "+new Date(S.sel+"T12:00").toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"Escolhe uma data disponível."}</p></div></div>
-  <h2>Fala comigo</h2><p><a href="mailto:${EMAIL}" style="color:var(--acc)">${EMAIL}</a></p><div class="igs" style="justify-content:flex-start;margin-bottom:18px">${phHtml()}</div><div class="igs" style="justify-content:flex-start">${igHtml()}</div>${adm}`;
+  <h2>Fala comigo</h2><p><a href="mailto:${EMAIL}" style="color:var(--acc)">${EMAIL}</a></p><div class="igs" style="justify-content:flex-start;margin-bottom:18px">${phHtml()}</div><div class="igs" style="justify-content:flex-start;align-items:flex-start;gap:12px 36px">${igHtml()}${socHtml()}</div>${adm}`;
 }
 function keep(){const g=i=>document.getElementById(i);if(g("f_name"))S.form={name:g("f_name").value,email:g("f_email").value,phone:g("f_phone").value,type:g("f_type").value,msg:g("f_msg").value}}
 function wire(top,r,al){
